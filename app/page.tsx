@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Mail, ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Mail, ArrowRight, Send } from 'lucide-react';
 
 const sampleMessages = [
   {
@@ -24,6 +25,8 @@ const sampleMessages = [
 
 export default function HomePage() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [targetUsername, setTargetUsername] = useState('');
+  const router = useRouter();
 
   // Har 4 second mein next sample message slide karo
   useEffect(() => {
@@ -32,6 +35,13 @@ export default function HomePage() {
     }, 4000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleGoToProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = targetUsername.trim();
+    if (!cleaned) return;
+    router.push(`/u/${cleaned}`);
+  };
 
   const activeMessage = sampleMessages[currentIndex];
 
@@ -87,6 +97,28 @@ export default function HomePage() {
               Go to Dashboard
             </Link>
           </div>
+
+          {/* Quick Username Search / Send a Message */}
+          <form
+            onSubmit={handleGoToProfile}
+            className="w-full max-w-md mx-auto pt-4 flex flex-col sm:flex-row gap-2"
+          >
+            <input
+              type="text"
+              placeholder="Enter a username (e.g. vivek)"
+              value={targetUsername}
+              onChange={(e) => setTargetUsername(e.target.value)}
+              className="flex-1 px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-md text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
+            />
+            <button
+              type="submit"
+              disabled={!targetUsername.trim()}
+              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-900 border border-cyan-500/70 hover:bg-cyan-500 hover:text-slate-950 text-cyan-400 text-sm font-semibold rounded-md transition disabled:opacity-50"
+            >
+              <Send className="h-4 w-4" />
+              Send Message
+            </button>
+          </form>
         </div>
 
         {/* Auto-sliding Message Preview Card */}
@@ -97,7 +129,7 @@ export default function HomePage() {
               <span>{activeMessage.title}</span>
             </div>
             <p className="text-slate-100 text-base leading-relaxed">
-              &ldquo;{activeMessage.content}&rdquo;
+              “{activeMessage.content}”
             </p>
             <p className="text-xs text-slate-500">{activeMessage.received}</p>
           </div>
@@ -122,7 +154,7 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="border-t border-slate-800 py-5 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} Mystery Message. All rights reserved.
+        © 2026 Mystery Message. All rights reserved.
       </footer>
     </div>
   );
